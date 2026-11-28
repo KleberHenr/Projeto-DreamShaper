@@ -1,0 +1,196 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class Principal {
+    static Scanner entrada = new Scanner(System.in);
+    static ArrayList<Colaborador> colaboradores = new ArrayList<Colaborador>();
+
+    public static void main(String[] args) {
+        int opcao;
+
+        do {
+            System.out.println("\n===== SISTEMA DE FOLHA DE PAGAMENTO =====");
+            System.out.println("1 - Cadastrar Colaborador Padrão");
+            System.out.println("2 - Cadastrar Colaborador Comissionado");
+            System.out.println("3 - Cadastrar Colaborador Produção");
+            System.out.println("4 - Gerar Folha de Pagamento");
+            System.out.println("5 - Exibir Resumo da Folha");
+            System.out.println("0 - Sair do Programa");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = entrada.nextInt();
+            entrada.nextLine();
+
+            switch (opcao) {
+                case 1:
+                    cadastrarPadrao();
+                    break;
+                case 2:
+                    cadastrarComissionado();
+                    break;
+                case 3:
+                    cadastrarProducao();
+                    break;
+                case 4:
+                    gerarFolha();
+                    break;
+                case 5:
+                    exibirResumo();
+                    break;
+                case 0:
+                    System.out.println("Programa encerrado!");
+                    break;
+                default:
+                    System.out.println("Opção inválida!");
+            }
+        } while (opcao != 0);
+
+        entrada.close();
+    }
+
+    public static void cadastrarPadrao() {
+        System.out.println("\n--- CADASTRO DE COLABORADOR PADRÃO ---");
+
+        int matricula;
+        do {
+            System.out.print("Matrícula: ");
+            matricula = entrada.nextInt();
+            if (matricula <= 0) {
+                System.out.println("A matrícula deve ser maior que zero.");
+            }
+        } while (matricula <= 0);
+        entrada.nextLine();
+
+        System.out.print("Nome: ");
+        String nome = entrada.nextLine();
+
+        ColaboradorPadrao colaborador = new ColaboradorPadrao(matricula, nome);
+        colaboradores.add(colaborador);
+
+        System.out.println("Colaborador cadastrado com sucesso!");
+    }
+
+    public static void cadastrarComissionado() {
+        System.out.println("\n--- CADASTRO DE COLABORADOR COMISSIONADO ---");
+
+        int matricula;
+        do {
+            System.out.print("Matrícula: ");
+            matricula = entrada.nextInt();
+            if (matricula <= 0) {
+                System.out.println("A matrícula deve ser maior que zero.");
+            }
+        } while (matricula <= 0);
+        entrada.nextLine();
+
+        System.out.print("Nome: ");
+        String nome = entrada.nextLine();
+
+        double valorVendas;
+        do {
+            System.out.print("Valor de vendas: ");
+            valorVendas = entrada.nextDouble();
+            if (valorVendas < 0) {
+                System.out.println("O valor não pode ser negativo.");
+            }
+        } while (valorVendas < 0);
+
+        double percentualComissao;
+        do {
+            System.out.print("Percentual de comissão: ");
+            percentualComissao = entrada.nextDouble();
+            if (percentualComissao < 0) {
+                System.out.println("O percentual não pode ser negativo.");
+            }
+        } while (percentualComissao < 0);
+
+        ColaboradorComissionado colaborador = new ColaboradorComissionado(
+                matricula, nome, valorVendas, percentualComissao);
+        colaboradores.add(colaborador);
+
+        System.out.println("Colaborador cadastrado com sucesso!");
+    }
+
+    public static void cadastrarProducao() {
+        System.out.println("\n--- CADASTRO DE COLABORADOR DE PRODUÇÃO ---");
+
+        int matricula;
+        do {
+            System.out.print("Matrícula: ");
+            matricula = entrada.nextInt();
+            if (matricula <= 0) {
+                System.out.println("A matrícula deve ser maior que zero.");
+            }
+        } while (matricula <= 0);
+        entrada.nextLine();
+
+        System.out.print("Nome: ");
+        String nome = entrada.nextLine();
+
+        int quantidadePecas;
+        do {
+            System.out.print("Quantidade de peças: ");
+            quantidadePecas = entrada.nextInt();
+            if (quantidadePecas < 0) {
+                System.out.println("A quantidade não pode ser negativa.");
+            }
+        } while (quantidadePecas < 0);
+
+        double valorPorPeca;
+        do {
+            System.out.print("Valor por peça: ");
+            valorPorPeca = entrada.nextDouble();
+            if (valorPorPeca < 0) {
+                System.out.println("O valor não pode ser negativo.");
+            }
+        } while (valorPorPeca < 0);
+
+        ColaboradorProducao colaborador = new ColaboradorProducao(
+                matricula, nome, quantidadePecas, valorPorPeca);
+        colaboradores.add(colaborador);
+
+        System.out.println("Colaborador cadastrado com sucesso!");
+    }
+
+    public static void gerarFolha() {
+        System.out.println("\n===== FOLHA DE PAGAMENTO =====");
+
+        if (colaboradores.size() == 0) {
+            System.out.println("Nenhum colaborador cadastrado.");
+        } else {
+            for (int i = 0; i < colaboradores.size(); i++) {
+                System.out.println("------------------------------");
+                colaboradores.get(i).exibirDados();
+            }
+            System.out.println("------------------------------");
+            System.out.printf("Total da folha: R$ %.2f%n", calcularTotalFolha());
+        }
+    }
+
+    public static double calcularTotalFolha() {
+        double total = 0;
+
+        for (int i = 0; i < colaboradores.size(); i++) {
+            total = total + colaboradores.get(i).calcularSalarioFinal();
+        }
+
+        return total;
+    }
+
+    public static void exibirResumo() {
+        System.out.println("\n===== RESUMO DA FOLHA =====");
+
+        int quantidade = colaboradores.size();
+        double total = calcularTotalFolha();
+
+        System.out.println("Quantidade de colaboradores: " + quantidade);
+        System.out.printf("Total da folha: R$ %.2f%n", total);
+
+        if (quantidade > 0) {
+            double media = total / quantidade;
+            System.out.printf("Média salarial: R$ %.2f%n", media);
+        } else {
+            System.out.println("Média salarial: não disponível.");
+        }
+    }
+}
